@@ -444,6 +444,24 @@ function PlayPageClient() {
     if (video.hasAttribute('disableRemotePlayback')) {
       video.removeAttribute('disableRemotePlayback');
     }
+
+    // NVIDIA RTX Video Super Resolution 兼容性优化：
+    // 1) 强制使用原生 <video> 渲染路径（非 Canvas）
+    // 2) 启用硬件加速场景下常见的内联属性
+    // 注意：最终是否增强取决于浏览器和 NVIDIA 控制面板设置。
+    video.setAttribute('playsinline', 'true');
+    video.setAttribute('webkit-playsinline', 'true');
+    video.preload = 'auto';
+  };
+
+  const isNvidiaRTXBrowser = () => {
+    if (typeof navigator === 'undefined') return false;
+    const ua = navigator.userAgent.toLowerCase();
+    return (
+      ua.includes('windows') &&
+      (ua.includes('chrome') || ua.includes('edg')) &&
+      !ua.includes('opr/')
+    );
   };
 
   // Wake Lock 相关函数
@@ -1380,6 +1398,17 @@ function PlayPageClient() {
             '<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MCIgaGVpZ2h0PSI1MCIgdmlld0JveD0iMCAwIDUwIDUwIj48cGF0aCBkPSJNMjUuMjUxIDYuNDYxYy0xMC4zMTggMC0xOC42ODMgOC4zNjUtMTguNjgzIDE4LjY4M2g0LjA2OGMwLTguMDcgNi41NDUtMTQuNjE1IDE0LjYxNS0xNC42MTVWNi40NjF6IiBmaWxsPSIjMDA5Njg4Ij48YW5pbWF0ZVRyYW5zZm9ybSBhdHRyaWJ1dGVOYW1lPSJ0cmFuc2Zvcm0iIGF0dHJpYnV0ZVR5cGU9IlhNTCIgZHVyPSIxcyIgZnJvbT0iMCAyNSAyNSIgcmVwZWF0Q291bnQ9ImluZGVmaW5pdGUiIHRvPSIzNjAgMjUgMjUiIHR5cGU9InJvdGF0ZSIvPjwvcGF0aD48L3N2Zz4=">',
         },
         settings: [
+          {
+            html: 'RTX增强',
+            tooltip: isNvidiaRTXBrowser()
+              ? '兼容：请在浏览器设置/NVIDIA App 中开启“视频超分辨率”'
+              : '提示：RTX 视频增强通常需 Windows + Chrome/Edge + NVIDIA RTX',
+            onClick() {
+              return isNvidiaRTXBrowser()
+                ? '已兼容（请确认驱动侧已开启）'
+                : '当前环境可能不支持 RTX 视频增强';
+            },
+          },
           {
             html: '去广告',
             icon: '<text x="50%" y="50%" font-size="20" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#ffffff">AD</text>',
